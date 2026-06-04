@@ -43,6 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt_insert = $db->prepare("INSERT INTO movimientos (fecha, detalle, debe, haber, saldo, origen) VALUES (?, ?, ?, ?, ?, 'pro_luz')");
             $stmt_insert->execute([date('Y-m-d'), $detalle, $total_global, 0, $new_saldo]);
             
+            // 4.5 Recalculate saldos contables in cascade
+            recalculateSaldos($db, date('Y-m-d'));
+
             // 5. Mark ALL as processed
             $db->query("UPDATE pro_luz SET procesado = 1 WHERE procesado = 0");
         }

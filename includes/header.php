@@ -6,6 +6,8 @@ $is_pro_luz = strpos($current_path, '/pro_luz/') !== false;
 $is_report = strpos($current_path, '/reportes/') !== false;
 $is_usuarios = strpos($current_path, '/usuarios/') !== false;
 $is_dashboard = strpos($current_path, '/dashboard/') !== false;
+$is_asistencia = strpos($current_path, '/asistencia/') !== false;
+$is_inventario = strpos($current_path, '/inventario/') !== false;
 $root = $is_subfolder ? '../../' : './';
 require_once $root . 'includes/auth_check.php';
 ?>
@@ -84,8 +86,14 @@ require_once $root . 'includes/auth_check.php';
                 <a href="<?= $root ?>modules/reportes/index.php" class="list-group-item list-group-item-action <?= strpos($current_path, '/reportes/') !== false ? 'active' : '' ?>">
                     <i class="fas fa-file-contract"></i> Reportes
                 </a>
-                <a href="<?= $root ?>modules/usuarios/index.php" class="list-group-item list-group-item-action <?= strpos($current_path, '/usuarios/') !== false ? 'active' : '' ?>">
+                <a href="<?= $root ?>modules/usuarios/index.php" class="list-group-item list-group-item-action <?= $is_usuarios ? 'active' : '' ?>">
                     <i class="fas fa-users-gear"></i> Usuarios
+                </a>
+                <a href="<?= $root ?>modules/asistencia/index.php" class="list-group-item list-group-item-action <?= $is_asistencia ? 'active' : '' ?>">
+                    <i class="fas fa-calendar-check"></i> Control de Asistencia
+                </a>
+                <a href="<?= $root ?>modules/inventario/index.php" class="list-group-item list-group-item-action <?= $is_inventario ? 'active' : '' ?>">
+                    <i class="fas fa-boxes"></i> Inventario
                 </a>
             </div>
         </div>
@@ -121,8 +129,8 @@ require_once $root . 'includes/auth_check.php';
                             <a href="<?= $root ?>modules/reportes/aportaciones_anual.php" class="btn btn-primary">
                                 <i class="fas fa-chart-bar me-2"></i> Reporte Anual
                             </a>
-                        <?php elseif ($is_report || $is_dashboard || $is_usuarios): ?>
-                            <!-- No extra button for reports, dashboard, or users module -->
+                        <?php elseif ($is_report || $is_dashboard || $is_usuarios || $is_asistencia || $is_inventario): ?>
+                            <!-- No extra button for reports, dashboard, users, asistencia, or inventario module here -->
                         <?php else: ?>
                             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRecordModal">
                                 <i class="fas fa-plus me-2"></i> Nuevo Registro

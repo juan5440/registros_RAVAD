@@ -53,3 +53,51 @@ CREATE TABLE IF NOT EXISTS usuarios (
 INSERT INTO usuarios (username, password, nombre_completo) 
 SELECT 'admin', '$2y$10$mC7pW0pY/B6v/F.z982OJuL.Zp0I5M6o0l.pS.1rR.Gj3i8.v.52', 'Administrador'
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE username = 'admin');
+
+-- New Tables for Attendance Module
+-- Leaders Table
+CREATE TABLE IF NOT EXISTS lideres (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    activo BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Meetings Table
+CREATE TABLE IF NOT EXISTS reuniones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha DATE NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    descripcion TEXT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Attendance Table
+CREATE TABLE IF NOT EXISTS asistencia_reuniones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reunion_id INT NOT NULL,
+    lider_id INT NOT NULL,
+    estado TINYINT NOT NULL DEFAULT 0, -- 0: Falta, 1: Asistió, 2: Justificado
+    observaciones VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (reunion_id) REFERENCES reuniones(id) ON DELETE CASCADE,
+    FOREIGN KEY (lider_id) REFERENCES lideres(id) ON DELETE CASCADE
+);
+
+-- Inventario Table
+CREATE TABLE IF NOT EXISTS inventario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    area VARCHAR(100) NOT NULL,
+    codigo VARCHAR(50) DEFAULT NULL,
+    descripcion VARCHAR(255) NOT NULL,
+    categoria VARCHAR(100) DEFAULT NULL,
+    cantidad INT NOT NULL DEFAULT 1,
+    estado VARCHAR(50) DEFAULT NULL,
+    material VARCHAR(100) DEFAULT NULL,
+    ubicacion VARCHAR(100) DEFAULT NULL,
+    costo DECIMAL(10,2) DEFAULT NULL,
+    fecha_ingreso DATE DEFAULT NULL,
+    observaciones TEXT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+

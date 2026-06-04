@@ -34,7 +34,7 @@ include '../../includes/header.php';
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-4">ID</th>
+                        <th class="ps-4">N°</th>
                         <th>Nombre Completo</th>
                         <th class="text-center">Estado</th>
                         <th class="text-center">Fecha Registro</th>
