@@ -70,6 +70,9 @@ include '../../includes/header.php';
     <!-- Actions -->
     <div class="col-lg-7 text-end">
         <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
+            <a href="../reportes/pro_luz_mensual.php?month=<?= $month ?>&year=<?= $year ?>" class="btn btn-sm btn-outline-success">
+                <i class="fas fa-calendar-alt me-2"></i> Reporte por Mes y Fechas
+            </a>
             <a href="personas.php" class="btn btn-sm btn-outline-primary">
                 <i class="fas fa-users-cog me-2"></i> Administrar Personas
             </a>

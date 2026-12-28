@@ -12,6 +12,7 @@ $stmt = $db->prepare("
         p.nombre, 
         m.mes,
         pl.monto,
+        pl.fecha,
         (SELECT SUM(monto) FROM pro_luz WHERE persona_id = p.id) as total_historico
     FROM personas p
     CROSS JOIN (
@@ -35,10 +36,12 @@ foreach ($results as $row) {
         $report_data[$row['id']] = [
             'nombre' => $row['nombre'],
             'total_historico' => $row['total_historico'] ?: 0,
-            'meses' => array_fill(1, 12, 0)
+            'meses' => array_fill(1, 12, 0),
+            'fechas' => array_fill(1, 12, null)
         ];
     }
     $report_data[$row['id']]['meses'][$row['mes']] = $row['monto'];
+    $report_data[$row['id']]['fechas'][$row['mes']] = $row['fecha'];
 }
 
 include '../../includes/header.php';
@@ -69,6 +72,9 @@ include '../../includes/header.php';
         </form>
     </div>
     <div class="col-md-6 text-end">
+        <a href="pro_luz_mensual.php?year=<?= $year ?>" class="btn btn-outline-primary me-2">
+            <i class="fas fa-calendar-alt me-2"></i> Por Mes y Fechas
+        </a>
         <button onclick="exportToExcel()" class="btn btn-success me-2">
             <i class="fas fa-file-excel me-2"></i> Excel
         </button>
@@ -101,12 +107,16 @@ include '../../includes/header.php';
                             <td class="ps-3 fw-bold small"><?= htmlspecialchars($person['nombre']) ?></td>
                             <?php for($m=1; $m<=12; $m++): 
                                 $monto = $person['meses'][$m];
+                                $fecha_pago = $person['fechas'][$m];
                             ?>
                                 <td class="text-center p-1">
                                     <?php if ($monto > 0): ?>
-                                        <div class="bg-success text-white rounded-circle d-inline-block" style="width: 20px; height: 20px; line-height: 20px; font-size: 10px;">
+                                        <div class="bg-success text-white rounded-circle d-inline-block" style="width: 20px; height: 20px; line-height: 20px; font-size: 10px;" title="<?= $fecha_pago ? 'Aportado: ' . date('d/m/Y', strtotime($fecha_pago)) . ' (' . formatCurrency($monto) . ')' : formatCurrency($monto) ?>">
                                             <i class="fas fa-check"></i>
                                         </div>
+                                        <?php if ($fecha_pago): ?>
+                                            <div class="text-muted" style="font-size: 0.65rem; line-height: 1.1;"><?= date('d/m', strtotime($fecha_pago)) ?></div>
+                                        <?php endif; ?>
                                     <?php else: ?>
                                         <div class="bg-light text-muted rounded-circle d-inline-block border" style="width: 20px; height: 20px; line-height: 20px; font-size: 10px;">
                                             <i class="fas fa-times"></i>

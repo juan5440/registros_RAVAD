@@ -46,6 +46,11 @@ include '../../includes/header.php';
                 </a>
             </div>
             <div class="col-auto">
+                <a href="pro_luz_mensual.php?year=<?= $year ?>" class="btn btn-outline-success">
+                    <i class="fas fa-calendar-days me-2"></i> Pro-Luz por Mes y Fechas
+                </a>
+            </div>
+            <div class="col-auto">
                 <a href="movimientos_export.php" class="btn btn-primary">
                     <i class="fas fa-file-invoice-dollar me-2"></i> Reporte Detallado de Movimientos
                 </a>
