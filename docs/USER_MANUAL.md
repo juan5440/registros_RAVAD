@@ -2,29 +2,36 @@
 
 Este manual te ayudará a comprender cómo navegar y utilizar todas las funciones del sistema **RAVAD Ledger**.
 
+> 📌 Ver también: [Guía de Instalación](INSTALL.md) · [Documentación Técnica](TECHNICAL.md) · [Tecnologías utilizadas](TECNOLOGIAS.md)
+
 ## 1. Acceso y Seguridad
 
-El sistema está protegido para garantizar la privacidad de tus datos.
-
-- **Inicio de Sesión**: Ingresa tu usuario y contraseña en la pantalla principal.
+- **Inicio de Sesión**: Ingresa tu usuario y contraseña en la pantalla principal (usuario por defecto: `admin` / `admin`).
 - **Cierre de Sesión**: Usa el menú desplegable en la esquina superior derecha (donde aparece tu nombre) para salir del sistema de forma segura.
 - **Gestión de Usuarios**: Accede al módulo **Usuarios** en la barra lateral para crear nuevas cuentas o cambiar contraseñas.
 
-- **Actividad Reciente**: Los últimos 5 movimientos registrados.
+## 2. Navegación
 
-## 3. Tablas Interactivas (DataTables)
+El sistema usa una barra lateral con los módulos:
 
-Todas las tablas principales del sistema ahora son interactivas:
+- **Dashboard**: Visualizaciones y KPIs de las finanzas.
+- **Registro General**: Libro mayor de movimientos (ingresos/egresos).
+- **Aportaciones Pro-Luz**: Gestión de aportaciones y personas.
+- **Reportes**: Generación de reportes (Excel/PDF).
+- **Usuarios**: Administración de cuentas.
+- **Control de Asistencia**: Reuniones y asistencia de líderes.
+- **Inventario**: Gestión de inventario.
 
-- **Buscador**: Escribe cualquier texto en el cuadro superior derecho de la tabla para filtrar resultados al instante.
-- **Paginación**: Navega entre grupos de 10, 25 o más registros usando los botones al pie de la tabla.
-- **Ordenamiento**: Haz clic en los encabezados de las columnas (ej. "Persona", "Monto") para ordenar la información de mayor a menor o viceversa.
+## 3. Módulo Dashboard
+
+- Muestra KPIs (totales del período, balance) y gráficas (Chart.js) de ingresos/egresos.
+- Permite filtrar por año para ver estadísticas por año.
 
 ## 4. Registro General (Libro Mayor)
 
 Para gestionar tus finanzas diarias:
 
-- **Nuevo Registro**: Haz clic en el botón azul de la barra superior. Llena la fecha, concepto y el monto (Ingreso o Egreso).
+- **Nuevo Registro**: Haz clic en el botón azul de la barra superior. Llena la fecha, el concepto (detalle) y el monto: indica si es **Ingreso** (`debe`) o **Egreso** (`haber`).
 - **Búsqueda y Filtros**: Puedes filtrar por texto o por mes/año para encontrar movimientos específicos.
 - **Fotos de Facturas**:
   - Haz clic en el icono de la **cámara** para subir una foto de la factura recibida.
@@ -35,7 +42,7 @@ Para gestionar tus finanzas diarias:
 Gestión específica de aportaciones:
 
 - **Pago de Aportación**: Haz clic en el icono de "pago" (billete) junto al nombre de la persona para registrar su aporte del mes.
-- **Sincronización**: Cuando termines de recaudar el mes, usa el botón **Sincronizar** para pasar el total recaudado al Registro General automáticamente.
+- **Sincronización**: Cuando termines de recaudar el mes, usa el botón **Sincronizar** para pasar el total recaudado al Registro General automáticamente (se crean los movimientos correspondientes).
 - **Administrar Personas**: Accede a esta vista para agregar nuevas personas o desactivar las que ya no aportan (esto no borra su historial).
 
 ## 6. Reportes y Exportación
@@ -51,7 +58,50 @@ El sistema cuenta con estos tipos de reportes avanzados:
 
 En cada pantalla de reporte verás los botones de **Excel** y **PDF**. Al hacer clic, el archivo se descargará automáticamente a tu computadora.
 
+## 7. Usuarios
+
+Desde el módulo **Usuarios** puedes crear nuevas cuentas y cambiar contraseñas. El usuario `admin` / `admin` es el acceso inicial.
+
+## 8. Control de Asistencia
+
+Gestiona reuniones, líderes y el estado de asistencia (asistió, faltó, justificado).
+
+## 9. Inventario
+
+Gestiona ítems del inventario (agregar, actualizar, eliminar, cambiar estado/cantidad).
+
+## 10. Tablas Interactivas (DataTables)
+
+Todas las tablas principales del sistema ahora son interactivas:
+
+- **Buscador**: Escribe cualquier texto en el cuadro superior derecho de la tabla para filtrar resultados al instante.
+- **Paginación**: Navega entre grupos de 10, 25 o más registros usando los botones al pie de la tabla.
+- **Ordenamiento**: Haz clic en los encabezados de las columnas (ej. "Persona", "Monto") para ordenar la información de mayor a menor o viceversa.
+
+## 11. Modo Oscuro
+
+Puedes cambiar entre modo claro y oscuro usando el icono de la luna/sol en la esquina superior derecha de cualquier página.
+
 ---
 
-> [!TIP]
-> **Modo Oscuro**: Puedes cambiar entre modo claro y oscuro usando el icono de la luna/sol en la esquina superior derecha de cualquier página.
+## 🔄 Diagrama de Flujo General
+
+```mermaid
+flowchart TD
+    A[Login admin] --> B[Menú lateral:<br/>Dashboard, Registro General,<br/>Pro-Luz, Reportes, Usuarios,...]
+    B --> C[Seleccionar módulo]
+    C --> D{Módulo}
+    D --> E[Dashboard<br/>gráficas Chart.js]
+    D --> F[Registro General<br/>entradas manuales]
+    D --> G[Pro-Luz<br/>pagos y sincronización]
+    D --> H[Reportes<br/>Excel/PDF]
+    D --> I[Usuarios / Asistencia / Inventario]
+    E --> J[Tablas con DataTables]
+    F --> J
+    G --> J
+    H --> J
+```
+
+---
+
+*Manual de usuario del sistema RAVAD Ledger.*

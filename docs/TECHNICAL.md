@@ -1,86 +1,193 @@
 # 💻 Documentación Técnica
 
-Esta sección detalla la arquitectura, base de datos y estructura interna del sistema **RAVAD Ledger**.
+Esta sección detalla la arquitectura, las tecnologías, la base de datos y los flujos principales del sistema **RAVAD Ledger**.
 
-## 1. Arquitectura del Sistema
+> 📌 Ver también: [Tecnologías utilizadas](TECNOLOGIAS.md) · [Manual de Instalación](INSTALL.md) · [Manual de Usuario](USER_MANUAL.md)
 
-El sistema sigue una arquitectura modular sencilla basada en PHP nativo:
+## 1. Visión General
 
-- **Root**: Contiene los puntos de entrada principales (`index.php`, `README.md`).
-- **config/**: Configuración de la base de datos (`db.php`).
-- **includes/**: Componentes reutilizables de UI (`header.php`, `footer.php`) y lógica global (`functions.php`).
-- **modules/**: Lógica de negocio dividida en:
-  - `dashboard/`: Visualizaciones y KPIs.
-  - `pro_luz/`: Gestión de aportaciones y personas.
-  - `reportes/`: Generación de reportes y exportación.
-  - `general/`: Utilidades como la subida de facturas.
-- **public/**: Activos estáticos (CSS, JS, Imágenes y Librerías Vendor).
+RAVAD Ledger es un sistema de gestión financiera (ingresos/egresos), con un módulo especial de **aportaciones Pro-Luz**, que permite generar reportes en Excel/PDF. Está construido con PHP puro (sin frameworks), MySQL/MariaDB como base de datos, y una interfaz basada en Bootstrap 5 + jQuery + DataTables. Todas las librerías externas están incluidas localmente en `public/vendor/` para funcionar offline.
 
-## 2. Base de Datos (MySQL)
+## 2. Arquitectura
 
-### Tabla: `movimientos`
+El sistema es **modular**: cada funcionalidad vive en su propio módulo bajo `modules/`, con una plantilla común (`includes/header.php` y `includes/footer.php`).
 
-Almacena todos los registros financieros generales.
+```mermaid
+flowchart TD
+    A[Cliente / Navegador] --> B[Apache + PHP]
+    B --> C{Autenticación<br/>includes/auth_check.php}
+    C -->|Sin sesión| D[auth/login.php]
+    D --> E[Procesar login<br/>auth/process_login.php]
+    E -->|Credenciales válidas| F[Sesión PHP iniciada]
+    F --> G[Redirigir al módulo]
+    C -->|Sesión válida| G
+    G --> H[modules/dashboard/index.php]
+    G --> I[modules/general/index.php]
+    G --> J[modules/pro_luz/index.php]
+    G --> K[modules/reportes/index.php]
+    H --> L[(MySQL)]
+    I --> L
+    J --> L
+    K --> L
+```
 
-- `id`: Int PK.
-- `fecha`: Date.
-- `factura`: String (opcional).
-- `detalle`: Text.
-- `debe`: Decimal (Ingresos).
-- `haber`: Decimal (Egresos).
-- `saldo`: Decimal (Calculado).
-- `foto_factura`: String (Nombre del archivo de imagen).
-- `es_pro_luz`: Boolean (Marca si viene del módulo Pro-Luz).
+Estructura de directorios:
 
-### Tabla: `personas`
+```
+.
+├── index.php                  # Punto de entrada (Registro General)
+├── database.sql               # Esquema e importación de la BD
+├── config/db.php              # Conexión PDO a MySQL
+├── includes/                  # header.php, footer.php, functions.php, auth_check.php
+├── modules/                   # dashboard, general, pro_luz, reportes, usuarios, asistencia, inventario
+└── public/                    # vendor (js/css/webfonts), estilos y scripts
+```
 
-Gestión de contribuyentes del módulo Pro-Luz.
+## 3. Base de Datos (MySQL)
 
-- `id`: Int PK.
-- `nombre`: String.
-- `activo`: Boolean (Baja lógica).
-- `total_historico`: Decimal (Suma acumulada de todas sus contribuciones).
+Esquema definido en `database.sql`. Tablas principales:
 
-### Tabla: `pro_luz`
+### `movimientos`
 
-Registros individuales de aportaciones mensuales.
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `id` | INT PK | Identificador único. |
+| `fecha` | DATE | Fecha del movimiento. |
+| `factura` | VARCHAR(50) | Referencia de factura (opcional). |
+| `detalle` | VARCHAR(255) | Concepto del movimiento. |
+| `debe` | DECIMAL(10,2) | Importe como ingreso. |
+| `haber` | DECIMAL(10,2) | Importe como egreso. |
+| `saldo` | DECIMAL(10,2) | Saldo resultante. |
+| `origen` | VARCHAR(50) | Origen del registro (`general` por defecto). |
+| `foto_factura` | VARCHAR(255) | Nombre del archivo de la foto (opcional). |
+| `created_at` | TIMESTAMP | Fecha de creación del registro (por defecto `CURRENT_TIMESTAMP`). |
 
-- `id`: Int PK.
-- `persona_id`: FK -> personas.
-- `monto`: Decimal.
-- `mes_correspondiente` / `anio_correspondiente`: Int.
+### `personas`
 
-### Tabla: `usuarios`
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `id` | INT PK | Identificador. |
+| `nombre` | VARCHAR(100) | Nombre de la persona. |
+| `activo` | BOOLEAN | Baja lógica (no se borra el registro). |
+| `created_at` | TIMESTAMP | Fecha de creación. |
 
-Control de acceso al sistema.
+### `pro_luz`
 
-- `id`: Int PK.
-- `username`: String (Único).
-- `password`: String (Hash seguro).
-- `nombre_completo`: String.
-- `ultimo_acceso`: Datetime.
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `id` | INT PK | Identificador. |
+| `fecha` | DATE | Fecha del pago/aportación. |
+| `persona_id` | INT FK → `personas.id` | Persona a la que pertenece. |
+| `monto` | DECIMAL(10,2) | Monto aportado. |
+| `mes_correspondiente` | TINYINT | Mes correspondiente al pago. |
+| `anio_correspondiente` | INT | Año correspondiente al pago. |
+| `procesado` | BOOLEAN | 0 = pendiente de sincronización, 1 = sincronizado. |
+| `created_at` | TIMESTAMP | Fecha de creación del registro. |
 
-## 3. Seguridad y Sesiones
+### `usuarios`
 
-El sistema implementa una capa de seguridad basada en sesiones nativas de PHP:
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `id` | INT PK | Identificador. |
+| `username` | VARCHAR(50) | Único. |
+| `password` | VARCHAR(255) | Hash (`password_hash()`). |
+| `nombre_completo` | VARCHAR(100) | Nombre visible. |
+| `ultimo_acceso` | DATETIME | Último acceso. |
+| `created_at` | TIMESTAMP | Fecha de creación. |
 
-- **Middleware**: El archivo `includes/auth_check.php` se incluye en todas las cabeceras para validar que el usuario tenga una sesión activa.
-- **Protección de Handlers**: Los scripts que procesan datos (subida de archivos, guardado) tienen validaciones internas para evitar acceso directo malintencionado.
-- **Contraseñas**: Se utiliza la función `password_hash()` con el algoritmo por defecto de PHP para el almacenamiento seguro.
+### Otras tablas
 
-## 4. Gestión de Activos (Modo Offline)
+- `lideres`: `id`, `nombre`, `activo`, `created_at`.
+- `reuniones`: `id`, `fecha`, `titulo`, `descripcion`, `created_at`.
+- `asistencia_reuniones`: `id`, `reunion_id`, `lider_id`, `estado` (0=Falta, 1=Asistió, 2=Justificado), `observaciones`, `created_at`.
+- `inventario`: campos de descripción del ítem (`area`, `codigo`, `n_item`, `tipo`, `marca`, `modelo`, `numero_serie`, `descripcion`, `categoria`, `cantidad`, `estado`, `material`, `ubicacion`, `costo`, `valor`, `fecha_ingreso`, `fecha_compra`, `observaciones`) + `created_at`.
 
-Todas las librerías externas se encuentran en `public/vendor/`. No se deben añadir scripts de CDNs externos para mantener la compatibilidad offline.
+## 4. Seguridad y Sesiones
 
-- **Bootstrap 5**: Estructura y componentes.
-- **jQuery 3.7.1**: Dependencia base para componentes interactivos.
-- **DataTables.js**: Motor de tablas con búsqueda, paginación y ordenamiento.
-- **Chart.js**: Renderizado de Canvas para el Dashboard.
-- **SweetAlert2**: Gestor de diálogos y notificaciones.
-- **SheetJS / jsPDF**: Procesamiento de documentos en el lado del cliente.
+- **Middleware de sesión**: `includes/auth_check.php` se incluye en las cabeceras (`includes/header.php`) para validar que exista sesión activa; en caso contrario redirige al login.
+- **Login**: `auth/login.php` + `auth/process_login.php` validan usuario/contraseña con `password_verify()` y abren la sesión con `session_start()`.
+- **Contraseñas**: se almacena con `password_hash()` (algoritmo por defecto de PHP).
+- **Sentencias preparadas**: toda la interacción con MySQL usa PDO con parámetros bindeados (evita inyección SQL).
+- **Baja lógica**: en lugar de eliminar registros (p. ej., personas), se usa la columna `activo`.
 
-## 5. Mejores Prácticas implementadas
+## 5. Tecnologías
 
-- **Baja Lógica**: En lugar de eliminar personas, se utiliza la columna `activo` para preservar el historial de reportes.
-- **Sanitización**: Uso de sentencias preparadas (PDO) para toda la interacción con la base de datos.
-- **Responsividad**: Diseño móvil-primero utilizando el sistema de rejilla de Bootstrap 5.
+Ver [docs/TECNOLOGIAS.md](TECNOLOGIAS.md) para la lista completa con versiones y usos.
+
+## 6. Gestión de Activos (Modo Offline)
+
+Todas las librerías externas están en `public/vendor/`:
+
+- Bootstrap 5 (CSS/JS) → layout y componentes.
+- jQuery 3.7.1 → utilidades comunes.
+- DataTables → tablas interactivas.
+- Chart.js → gráficas del Dashboard.
+- SweetAlert2 → alertas y confirmaciones.
+- SheetJS (xlsx) y jsPDF + autotable → exportación a Excel/PDF en el cliente.
+
+No se deben usar CDNs externos.
+
+## 7. Mejores Prácticas Implementadas
+
+- **Baja Lógica** en lugar de borrado físico.
+- **Sanitización**: `htmlspecialchars()` en la salida HTML; sentencias preparadas (PDO) en todas las consultas.
+- **Responsividad**: rejilla de Bootstrap 5.
+- **Modo Oscuro**: soportado vía variables CSS.
+
+## 8. Diagramas de Flujo
+
+### 8.1. Autenticación
+
+```mermaid
+flowchart TD
+    A[Visitar URL del sistema] --> B[Página de login]
+    B --> C[Ingresar usuario y contraseña]
+    C --> D{Credenciales válidas?}
+    D -- No --> B
+    D -- Sí --> E[Iniciar sesión PHP<br/>auth/process_login.php]
+    E --> F[Redirigir al módulo<br/>Dashboard / Registro General]
+    F --> G{Abrir otra página}
+    G --> H{include auth_check.php}
+    H -- Sin sesión --> B
+    H -- Con sesión --> I[Página protegida]
+```
+
+### 8.2. Registro General (Libro Mayor)
+
+```mermaid
+flowchart TD
+    A[Login correcto] --> B[Registro General<br/>modules/general/index.php]
+    B --> C[Completar formulario:<br/>fecha, detalle, ingreso/egreso]
+    C --> D[Guardar en movimientos<br/>save.php]
+    D --> E[Recalcular saldos<br/>recalculateSaldos]
+    E --> F[Mostrar movimiento en tabla]
+```
+
+### 8.3. Sincronización Pro-Luz
+
+```mermaid
+flowchart TD
+    A[Sync Pro-Luz<br/>sync.php] --> B[Consultar pro_luz<br/>WHERE procesado = 0]
+    B --> C{Hay registros<br/>pendientes?}
+    C -- No --> D[Fin]
+    C -- Sí --> E[Crear movimientos<br/>con origen = pro_luz]
+    E --> F[Actualizar procesado = 1]
+    F --> D
+```
+
+### 8.4. Generación de un reporte
+
+```mermaid
+flowchart TD
+    A[Navegar a Reportes] --> B[Seleccionar reporte]
+    B --> C[PHP consulta la BD<br/>por created_at / mes]
+    C --> D[Renderizar tabla HTML]
+    D --> E[Botón Excel]
+    D --> F[Botón PDF]
+    E --> G[SheetJS genera .xlsx]
+    F --> H[jsPDF genera .pdf]
+```
+
+---
+
+*Documento técnico del sistema RAVAD Ledger.*

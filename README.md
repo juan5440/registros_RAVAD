@@ -6,9 +6,10 @@ Bienvenido al sistema **RAVAD Ledger**, una solución integral y moderna para la
 
 Para comenzar a utilizar el sistema, consulta los siguientes documentos:
 
-1.  **[Guía de Instalación](docs/INSTALL.md)**: Pasos para configurar el sistema en tu servidor local (XAMPP).
-2.  **[Manual de Usuario](docs/USER_MANUAL.md)**: Aprende a usar el Dashboard, el Registro General y el módulo Pro-Luz.
-3.  **[Documentación Técnica](docs/TECHNICAL.md)**: Detalles sobre la base de datos, estructura de archivos y tecnologías utilizadas.
+1.  **[Guía de Instalación](docs/INSTALL.md)**: Pasos para configurar el sistema en tu servidor local (XAMPP/WAMP).
+2.  **[Manual de Usuario](docs/USER_MANUAL.md)**: Aprende a usar el Dashboard, el Registro General, el módulo Pro-Luz, Reportes, Usuarios, Asistencia e Inventario.
+3.  **[Documentación Técnica](docs/TECHNICAL.md)**: Detalles sobre la arquitectura, base de datos, estructura de archivos, seguridad y diagramas de flujo.
+4.  **[Tecnologías utilizadas](docs/TECNOLOGIAS.md)**: Lista completa de tecnologías, versiones y dónde se utilizan.
 
 ## ✨ Características Principales
 
@@ -24,7 +25,9 @@ Para comenzar a utilizar el sistema, consulta los siguientes documentos:
 - **Backend**: PHP 8.x
 - **Base de Datos**: MySQL / MariaDB
 - **Frontend**: HTML5, Vanilla CSS, Bootstrap 5
-- **Librerías Locales**: Chart.js, SweetAlert2, SheetJS, jsPDF
+- **Librerías Locales**: Chart.js, SweetAlert2, SheetJS, jsPDF, jQuery, DataTables
+
+Consulta el detalle en **[Tecnologías utilizadas](docs/TECNOLOGIAS.md)**.
 
 ---
 
