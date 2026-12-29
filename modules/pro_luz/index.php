@@ -73,6 +73,9 @@ include '../../includes/header.php';
             <a href="../reportes/pro_luz_mensual.php?month=<?= $month ?>&year=<?= $year ?>" class="btn btn-sm btn-outline-success">
                 <i class="fas fa-calendar-alt me-2"></i> Reporte por Mes y Fechas
             </a>
+            <a href="../reportes/aportaciones_por_mes.php?year=<?= $year ?>" class="btn btn-sm btn-outline-info">
+                <i class="fas fa-calendar-times me-2"></i> Aportaciones por Mes de Creación
+            </a>
             <a href="personas.php" class="btn btn-sm btn-outline-primary">
                 <i class="fas fa-users-cog me-2"></i> Administrar Personas
             </a>

@@ -51,6 +51,11 @@ include '../../includes/header.php';
                 </a>
             </div>
             <div class="col-auto">
+                <a href="aportaciones_por_mes.php?year=<?= $year ?>" class="btn btn-outline-info">
+                    <i class="fas fa-calendar-times me-2"></i> Aportaciones por Mes de Creación
+                </a>
+            </div>
+            <div class="col-auto">
                 <a href="movimientos_export.php" class="btn btn-primary">
                     <i class="fas fa-file-invoice-dollar me-2"></i> Reporte Detallado de Movimientos
                 </a>

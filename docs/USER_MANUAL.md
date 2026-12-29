@@ -40,11 +40,12 @@ Gestión específica de aportaciones:
 
 ## 6. Reportes y Exportación
 
-El sistema cuenta con tres tipos de reportes avanzados:
+El sistema cuenta con estos tipos de reportes avanzados:
 
 - **Detallado de Movimientos**: El listado completo de transacciones con saldos calculados.
 - **Mensual de Aportaciones (Pro-Luz)**: Tabla comparativa de quién ha pagado cada mes del año.
 - **Resumen Anual**: Totales agregados mes a mes para una visión global del año.
+- **Aportaciones por Mes de Creación (created_at)**: Aportaciones Pro-Luz agrupadas por el mes/año de su `created_at` (fecha de creación en la base de datos), no por el mes de pago (`mes_correspondiente`).
 
 ### Cómo Exportar:
 
