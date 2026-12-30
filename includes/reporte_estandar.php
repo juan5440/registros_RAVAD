@@ -72,10 +72,11 @@ function obtenerDatosReporteEstandar($db, $tipo, $month, $year) {
         }
     } else {
         // Movimientos generales (por defecto): coincide con Reporte_Movimientos_<Mes>_<Año>
+        $cond_vig = soportaAnulacion($db) ? " AND anulado = 0" : "";
         $sql = "
             SELECT fecha, factura, detalle, debe, haber, saldo
             FROM movimientos
-            WHERE YEAR(fecha) = ? " . ($month > 0 ? "AND MONTH(fecha) = ?" : "") . "
+            WHERE YEAR(fecha) = ? " . ($month > 0 ? "AND MONTH(fecha) = ?" : "") . " $cond_vig
             ORDER BY fecha ASC, id ASC
         ";
         $stmt = $db->prepare($sql);

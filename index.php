@@ -8,15 +8,28 @@ $db = getDBConnection();
 $month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('m');
 $year = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
 
+$tiene_anulacion = soportaAnulacion($db);
+$show_anulados = $tiene_anulacion && isset($_GET['anulados']) && (int)$_GET['anulados'] === 1;
+$filtro_vigentes = ($tiene_anulacion && !$show_anulados) ? " AND anulado = 0" : "";
+
 // Fetch records for the selected month/year
-$stmt = $db->prepare("SELECT * FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? ORDER BY fecha ASC, id ASC");
+$stmt = $db->prepare("SELECT * FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? $filtro_vigentes ORDER BY fecha ASC, id ASC");
 $stmt->execute([$month, $year]);
 $movimientos = $stmt->fetchAll();
 
-// Calculate totals for the selected period
-$stmt_totals = $db->prepare("SELECT SUM(debe) as total_debe, SUM(haber) as total_haber FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ?");
+// Calculate totals for the selected period (solo movimientos vigentes)
+$cond_totales = $tiene_anulacion ? " AND anulado = 0" : "";
+$stmt_totals = $db->prepare("SELECT SUM(debe) as total_debe, SUM(haber) as total_haber FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? $cond_totales");
 $stmt_totals->execute([$month, $year]);
 $totals = $stmt_totals->fetch();
+
+// Contar anulados del período para el botón de visibilidad
+$anulados_count = 0;
+if ($tiene_anulacion) {
+    $stmt_an = $db->prepare("SELECT COUNT(*) FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? AND anulado = 1");
+    $stmt_an->execute([$month, $year]);
+    $anulados_count = (int)$stmt_an->fetchColumn();
+}
 
 include 'includes/header.php';
 ?>
@@ -45,6 +58,13 @@ include 'includes/header.php';
             <div class="col-auto">
                 <button type="submit" class="btn btn-secondary">Filtrar</button>
             </div>
+            <?php if ($tiene_anulacion && $anulados_count > 0): ?>
+            <div class="col-auto">
+                <a href="?month=<?= $month ?>&year=<?= $year ?>&anulados=<?= $show_anulados ? 0 : 1 ?>" class="btn btn-outline-secondary">
+                    <i class="fas fa-undo-alt me-1"></i> <?= $show_anulados ? 'Ocultar' : 'Ver' ?> anulados (<?= $anulados_count ?>)
+                </a>
+            </div>
+            <?php endif; ?>
         </form>
     </div>
     <div class="col-md-4 text-end">
@@ -79,12 +99,20 @@ include 'includes/header.php';
                 <tbody>
                     <?php if (!empty($movimientos)): ?>
                         <?php foreach ($movimientos as $row): ?>
-                            <tr>
+                            <?php $es_anulado = $tiene_anulacion && !empty($row['anulado']); ?>
+                            <tr class="<?= $es_anulado ? 'table-secondary text-muted' : '' ?>">
                                 <td class="ps-4"><?= date('d/m/Y', strtotime($row['fecha'])) ?></td>
                                 <td><span class="badge bg-secondary-subtle text-secondary px-2"><?= htmlspecialchars($row['factura'] ?: '-') ?></span></td>
                                 <td>
-                                    <?= htmlspecialchars($row['detalle']) ?>
-                                    <br><small class="text-muted">Origen: <?= ucfirst($row['origen']) ?></small>
+                                    <span class="<?= $es_anulado ? 'text-decoration-line-through' : '' ?>"><?= htmlspecialchars($row['detalle']) ?></span>
+                                    <?php if ($es_anulado): ?>
+                                        <span class="badge bg-danger ms-1">ANULADO</span>
+                                        <?php if (!empty($row['motivo_anulacion'])): ?>
+                                            <br><small class="text-danger">Motivo: <?= htmlspecialchars($row['motivo_anulacion']) ?></small>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <br><small class="text-muted">Origen: <?= ucfirst($row['origen']) ?></small>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="text-end text-success fw-medium"><?= formatCurrency($row['debe']) ?></td>
                                 <td class="text-end text-danger fw-medium"><?= formatCurrency($row['haber']) ?></td>
@@ -102,13 +130,27 @@ include 'includes/header.php';
                                                 </button>
                                             <?php endif; ?>
                                         <?php endif; ?>
-                                        <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editRecordModal<?= $row['id'] ?>" title="Editar Registro">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-outline-danger" title="Eliminar Registro"
-                                                onclick="swalConfirm('¿Eliminar registro?', 'Esta acción borrará permanentemente el movimiento de la base de datos. ¿Deseas continuar?', 'warning', () => { window.location.href = 'modules/general/delete.php?id=<?= $row['id'] ?>&month=<?= $month ?>&year=<?= $year ?>'; })">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
+                                        <?php if (!$es_anulado): ?>
+                                            <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#editRecordModal<?= $row['id'] ?>" title="Editar Registro">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <?php if ($tiene_anulacion): ?>
+                                            <button class="btn btn-sm btn-outline-danger" title="Anular Registro"
+                                                    onclick="anularMovimiento(<?= $row['id'] ?>, <?= $month ?>, <?= $year ?>)">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                            <?php else: ?>
+                                            <button class="btn btn-sm btn-outline-danger" title="Anular Registro (requiere migración)"
+                                                    onclick="swalConfirm('Aplicar migración', 'Aplique database_migration_anulacion.sql para habilitar la anulación segura.', 'warning')">
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <button class="btn btn-sm btn-outline-success" title="Reactivar Registro"
+                                                    onclick="swalConfirm('¿Reactivar registro?', 'El movimiento volverá a contar en los totales y saldos.', 'question', () => { window.location.href = 'modules/general/reactivar.php?id=<?= $row['id'] ?>&month=<?= $month ?>&year=<?= $year ?>'; })">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>
@@ -265,5 +307,28 @@ include 'includes/header.php';
         </div>
     </div>
 </div>
+
+<script src="public/js/corrector_texto.js"></script>
+<script>
+function anularMovimiento(id, month, year) {
+    Swal.fire({
+        title: '¿Anular registro?',
+        html: 'El movimiento <b>no se borrará</b>: quedará marcado como ANULADO en el historial y dejará de afectar los saldos.',
+        input: 'text',
+        inputLabel: 'Motivo de la anulación (opcional)',
+        inputPlaceholder: 'Ej: Registro duplicado, error de monto...',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, anular',
+        cancelButtonText: 'Cancelar',
+        icon: 'warning'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = 'modules/general/delete.php?id=' + id +
+                '&month=' + month + '&year=' + year +
+                '&motivo=' + encodeURIComponent(result.value || 'Anulado por el secretario');
+        }
+    });
+}
+</script>
 
 <?php include 'includes/footer.php'; ?>

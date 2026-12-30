@@ -6,8 +6,9 @@ $db = getDBConnection();
 $month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('m');
 $year = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
 
-// Fetch detailed movements
-$stmt = $db->prepare("SELECT * FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? ORDER BY fecha ASC, id ASC");
+// Fetch detailed movements (excluyendo anulados si la migración está aplicada)
+$cond_vig = soportaAnulacion($db) ? " AND anulado = 0" : "";
+$stmt = $db->prepare("SELECT * FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? $cond_vig ORDER BY fecha ASC, id ASC");
 $stmt->execute([$month, $year]);
 $movimientos = $stmt->fetchAll();
 

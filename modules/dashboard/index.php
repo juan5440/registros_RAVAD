@@ -20,8 +20,10 @@ if (!in_array($year, $available_years)) {
     rsort($available_years);
 }
 
+$cond_vig = soportaAnulacion($db) ? " AND anulado = 0" : "";
+
 // 1. KPI Data (Filtered by Year)
-$stmt_kpi = $db->prepare("SELECT SUM(debe) as total_ingresos, SUM(haber) as total_egresos FROM movimientos WHERE YEAR(fecha) = ?");
+$stmt_kpi = $db->prepare("SELECT SUM(debe) as total_ingresos, SUM(haber) as total_egresos FROM movimientos WHERE YEAR(fecha) = ? $cond_vig");
 $stmt_kpi->execute([$year]);
 $kpis = $stmt_kpi->fetch();
 
@@ -44,6 +46,7 @@ $stmt_pl->execute([$month, $year]);
 $pro_luz_status = $stmt_pl->fetch();
 
 // 3. Monthly Trend (Selected Year)
+$cond_join = $cond_vig ? "AND mov.anulado = 0" : "";
 $stmt_trend = $db->prepare("
     SELECT 
         m.mes,
@@ -54,7 +57,7 @@ $stmt_trend = $db->prepare("
         UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 
         UNION SELECT 9 UNION SELECT 10 UNION SELECT 11 UNION SELECT 12
     ) m
-    LEFT JOIN movimientos mov ON MONTH(mov.fecha) = m.mes AND YEAR(mov.fecha) = ?
+    LEFT JOIN movimientos mov ON MONTH(mov.fecha) = m.mes AND YEAR(mov.fecha) = ? $cond_join
     GROUP BY m.mes
     ORDER BY m.mes ASC
 ");
@@ -62,7 +65,7 @@ $stmt_trend->execute([$year]);
 $chart_data = $stmt_trend->fetchAll();
 
 // 4. Latest Movements (Filtered by Year)
-$stmt_latest = $db->prepare("SELECT * FROM movimientos WHERE YEAR(fecha) = ? ORDER BY fecha DESC, created_at DESC LIMIT 5");
+$stmt_latest = $db->prepare("SELECT * FROM movimientos WHERE YEAR(fecha) = ? $cond_vig ORDER BY fecha DESC, created_at DESC LIMIT 5");
 $stmt_latest->execute([$year]);
 $latest_movs = $stmt_latest->fetchAll();
 

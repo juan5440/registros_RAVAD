@@ -17,8 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Start transaction
         $db->beginTransaction();
 
-        // Calculate latest balance
-        $stmt = $db->query("SELECT saldo FROM movimientos ORDER BY fecha DESC, id DESC LIMIT 1");
+        // Calculate latest balance (excluyendo anulados)
+        $cond_vig = soportaAnulacion($db) ? " WHERE anulado = 0" : "";
+        $stmt = $db->query("SELECT saldo FROM movimientos $cond_vig ORDER BY fecha DESC, id DESC LIMIT 1");
         $last_saldo = (float)$stmt->fetchColumn() ?: 0;
         
         $new_saldo = $last_saldo + $debe - $haber;

@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS movimientos (
     saldo DECIMAL(10,2) DEFAULT 0.00,
     origen VARCHAR(50) DEFAULT 'general',
     foto_factura VARCHAR(255) DEFAULT NULL,
+    anulado BOOLEAN DEFAULT FALSE,
+    motivo_anulacion VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

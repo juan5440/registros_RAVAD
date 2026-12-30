@@ -34,8 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $detalle = "Consolidado Pro-Luz Global: " . implode(", ", $detail_parts);
             if (strlen($detalle) > 250) { $detalle = substr($detalle, 0, 247) . "..."; }
 
-            // 3. Calculate latest balance in movimientos
-            $stmt_bal = $db->query("SELECT saldo FROM movimientos ORDER BY fecha DESC, id DESC LIMIT 1");
+            // 3. Calculate latest balance in movimientos (excluyendo anulados)
+            $cond_vig = soportaAnulacion($db) ? " WHERE anulado = 0" : "";
+            $stmt_bal = $db->query("SELECT saldo FROM movimientos $cond_vig ORDER BY fecha DESC, id DESC LIMIT 1");
             $last_saldo = (float)$stmt_bal->fetchColumn() ?: 0;
             $new_saldo = $last_saldo + $total_global;
 

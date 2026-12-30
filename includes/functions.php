@@ -15,26 +15,40 @@ function getMonthName($monthNum) {
 }
 
 /**
+ * Detecta si la tabla movimientos ya tiene la columna anulado (migración aplicada).
+ */
+function soportaAnulacion($db) {
+    static $soporta = null;
+    if ($soporta === null) {
+        $stmt = $db->query("SHOW COLUMNS FROM movimientos LIKE 'anulado'");
+        $soporta = $stmt->fetchColumn() !== false;
+    }
+    return $soporta;
+}
+
+/**
  * Recalcula los saldos de la tabla de movimientos contables en orden cronológico.
  * Permite optimizar el rendimiento especificando una fecha de inicio ($startDate).
+ * Los movimientos anulados no afectan el saldo.
  */
 function recalculateSaldos($db, $startDate = null) {
+    $cond = soportaAnulacion($db) ? " AND anulado = 0" : "";
     $initial_saldo = 0.00;
     if ($startDate !== null) {
-        // Obtener el saldo del último registro previo a la fecha de inicio
-        $stmt_prev = $db->prepare("SELECT saldo FROM movimientos WHERE fecha < ? ORDER BY fecha DESC, id DESC LIMIT 1");
+        // Obtener el saldo del último registro vigente previo a la fecha de inicio
+        $stmt_prev = $db->prepare("SELECT saldo FROM movimientos WHERE fecha < ? $cond ORDER BY fecha DESC, id DESC LIMIT 1");
         $stmt_prev->execute([$startDate]);
         $res = $stmt_prev->fetchColumn();
         if ($res !== false) {
             $initial_saldo = (float)$res;
         }
         
-        // Obtener todos los movimientos a partir de la fecha de inicio
-        $stmt = $db->prepare("SELECT id, debe, haber, saldo FROM movimientos WHERE fecha >= ? ORDER BY fecha ASC, id ASC");
+        // Obtener todos los movimientos vigentes a partir de la fecha de inicio
+        $stmt = $db->prepare("SELECT id, debe, haber, saldo FROM movimientos WHERE fecha >= ? $cond ORDER BY fecha ASC, id ASC");
         $stmt->execute([$startDate]);
     } else {
         // Recalcular todo desde el principio si no se provee fecha de inicio
-        $stmt = $db->query("SELECT id, debe, haber, saldo FROM movimientos ORDER BY fecha ASC, id ASC");
+        $stmt = $db->query("SELECT id, debe, haber, saldo FROM movimientos WHERE 1=1 $cond ORDER BY fecha ASC, id ASC");
     }
     
     $movimientos = $stmt->fetchAll();

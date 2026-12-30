@@ -8,6 +8,7 @@ $is_usuarios = strpos($current_path, '/usuarios/') !== false;
 $is_dashboard = strpos($current_path, '/dashboard/') !== false;
 $is_asistencia = strpos($current_path, '/asistencia/') !== false;
 $is_inventario = strpos($current_path, '/inventario/') !== false;
+$is_respaldo = strpos($current_path, '/respaldo/') !== false;
 $root = $is_subfolder ? '../../' : './';
 require_once $root . 'includes/auth_check.php';
 ?>
@@ -95,6 +96,9 @@ require_once $root . 'includes/auth_check.php';
                 <a href="<?= $root ?>modules/inventario/index.php" class="list-group-item list-group-item-action <?= $is_inventario ? 'active' : '' ?>">
                     <i class="fas fa-boxes"></i> Inventario
                 </a>
+                <a href="<?= $root ?>modules/respaldo/index.php" class="list-group-item list-group-item-action <?= $is_respaldo ? 'active' : '' ?>">
+                    <i class="fas fa-shield-halved"></i> Respaldo
+                </a>
             </div>
         </div>
         <!-- /#sidebar-wrapper -->
@@ -129,8 +133,8 @@ require_once $root . 'includes/auth_check.php';
                             <a href="<?= $root ?>modules/reportes/aportaciones_anual.php" class="btn btn-primary">
                                 <i class="fas fa-chart-bar me-2"></i> Reporte Anual
                             </a>
-                        <?php elseif ($is_report || $is_dashboard || $is_usuarios || $is_asistencia || $is_inventario): ?>
-                            <!-- No extra button for reports, dashboard, users, asistencia, or inventario module here -->
+                        <?php elseif ($is_report || $is_dashboard || $is_usuarios || $is_asistencia || $is_inventario || $is_respaldo): ?>
+                            <!-- No extra button for reports, dashboard, users, asistencia, inventario o respaldo module here -->
                         <?php else: ?>
                             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRecordModal">
                                 <i class="fas fa-plus me-2"></i> Nuevo Registro

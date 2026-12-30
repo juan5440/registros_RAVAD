@@ -7,13 +7,14 @@ $db = getDBConnection();
 // Summary by year
 $year = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
 
+$cond_vig = soportaAnulacion($db) ? " AND anulado = 0" : "";
 $stmt = $db->prepare("
     SELECT 
         MONTH(fecha) as mes, 
         SUM(debe) as total_ingresos, 
         SUM(haber) as total_egresos
     FROM movimientos 
-    WHERE YEAR(fecha) = ?
+    WHERE YEAR(fecha) = ? $cond_vig
     GROUP BY MONTH(fecha)
     ORDER BY mes ASC
 ");
