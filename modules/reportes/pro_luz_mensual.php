@@ -173,7 +173,7 @@ include '../../includes/header.php';
             <i class="fas fa-file-excel me-1"></i> Excel
         </a>
         <button onclick="exportarPDFEstandar({
-            mes: <?= json_encode($mes_label, JSON_UNESCAPED_UNICODE) ?>,
+            mes: <?= htmlspecialchars(json_encode($mes_label, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>,
             anio: <?= $year ?>,
             tablaId: 'tablaEstandar',
             archivo: 'Reporte_ProLuz_<?= $archivo_label ?>_<?= $year ?>.pdf'

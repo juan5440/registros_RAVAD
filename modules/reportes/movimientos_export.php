@@ -60,7 +60,7 @@ include '../../includes/header.php';
             <i class="fas fa-file-excel me-2"></i> Excel
         </a>
         <button onclick="exportarPDFEstandar({
-            mes: <?= json_encode(mb_strtoupper(getMonthName($month), 'UTF-8')) ?>,
+            mes: <?= htmlspecialchars(json_encode(mb_strtoupper(getMonthName($month), 'UTF-8'), JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>,
             anio: <?= $year ?>,
             tablaId: 'movimientosTable',
             archivo: 'Reporte_Movimientos_<?= mb_strtoupper(getMonthName($month), 'UTF-8') ?>_<?= $year ?>.pdf'
