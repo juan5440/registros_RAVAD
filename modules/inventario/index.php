@@ -691,6 +691,13 @@ include '../../includes/header.php';
                             <input type="date" name="fecha_ingreso" class="form-control" value="<?= date('Y-m-d') ?>">
                         </div>
                     </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label small text-muted">Precio de Referencia (Est.)</label>
+                            <input type="hidden" name="precio_referencia" id="edit_precio_referencia" value="">
+                            <input type="text" class="form-control form-control-sm" readonly>
+                        </div>
+                    </div>
 
                     <div class="mb-3">
                         <label class="form-label small text-muted">Observaciones</label>
@@ -764,6 +771,33 @@ function exportPDF() {
     });
     
     doc.save("Inventario_" + area.replace(/ /g, '_') + ".pdf");
+}
+
+// Función para obtener precio de referencia
+function actualizarPrecioReferencia() {
+    const tipo = document.getElementById('tipo').value;
+    const estado = document.getElementById('estado').value;
+    const precioInput = document.getElementById('precio_referencia');
+    
+    if (!tipo || !estado) {
+        precioInput.value = '';
+        return;
+    }
+    
+    // Consulta AJAX al servidor
+    fetch('get_precio_referencia.php?tipo=' + encodeURIComponent(tipo) + '&estado=' + encodeURIComponent(estado))
+        .then(response => response.json())
+        .then(data => {
+            if (data.exito) {
+                precioInput.value = data.precio_estimado.toFixed(2);
+            } else {
+                precioInput.value = '';
+            }
+        })
+        .catch(error => {
+            console.error('Error al obtener precio de referencia:', error);
+            precioInput.value = '';
+        });
 }
 </script>
 

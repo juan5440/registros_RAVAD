@@ -110,3 +110,13 @@ CREATE TABLE IF NOT EXISTS inventario (
     observaciones TEXT DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Tabla de precios de referencia por tipo de equipo y estado (para el área de El Salvador)
+CREATE TABLE IF NOT EXISTS inventario_precios_referencia (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tipo_equipo VARCHAR(100) NOT NULL,
+    estado VARCHAR(50) NOT NULL,
+    precio_estimado DECIMAL(12,2) NOT NULL,
+    descripcion_corta TEXT,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

@@ -26,12 +26,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $material = !empty($_POST['material']) ? trim($_POST['material']) : null;
     $ubicacion = !empty($_POST['ubicacion']) ? trim($_POST['ubicacion']) : null;
     
+    // Obtener precio de referencia según tipo y estado
+    $precio_referencia = 0;
+    if (!empty($tipo) && !empty($estado)) {
+        $stmt_ref = $db->prepare("SELECT precio_estimado FROM inventario_precios_referencia WHERE tipo_equipo = ? AND estado = ? LIMIT 1");
+        $stmt_ref->execute([$tipo, $estado]);
+        $ref = $stmt_ref->fetchColumn();
+        if (!empty($ref)) {
+            $precio_referencia = (float)$ref;
+        }
+    }
+    
     $valor = !empty($_POST['valor']) ? trim($_POST['valor']) : null;
     $costo = null;
     if (!empty($_POST['costo']) && is_numeric($_POST['costo'])) {
         $costo = (float)$_POST['costo'];
     } elseif (!empty($valor) && is_numeric($valor)) {
         $costo = (float)$valor;
+    } elseif (!empty($precio_referencia)) {
+        // Usar precio de referencia si el usuario no especificó ninguno
+        $costo = $precio_referencia;
     }
     
     $fecha_ingreso = !empty($_POST['fecha_ingreso']) ? $_POST['fecha_ingreso'] : null;
