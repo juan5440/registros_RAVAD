@@ -2,6 +2,14 @@
 require_once 'config/db.php';
 require_once 'includes/functions.php';
 
+// Mostrar aviso si el último registro guardado fue un egreso sin foto
+if (isset($_GET['haber_egreso']) && $_GET['haber_egreso'] == 1 && !isset($_SESSION['haber_egreso_aviso'])) {
+    $_SESSION['haber_egreso_aviso'] = true;
+    $mostrar_aviso = true;
+} else {
+    $mostrar_aviso = false;
+}
+
 $db = getDBConnection();
 
 // Filters
@@ -29,6 +37,15 @@ if ($tiene_anulacion) {
     $stmt_an = $db->prepare("SELECT COUNT(*) FROM movimientos WHERE MONTH(fecha) = ? AND YEAR(fecha) = ? AND anulado = 1");
     $stmt_an->execute([$month, $year]);
     $anulados_count = (int)$stmt_an->fetchColumn();
+}
+
+// Mostrar aviso si el último registro guardado fue un egreso sin foto
+if (isset($mostrar_aviso) && $mostrar_aviso) {
+    echo '<div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Al registrar un egreso, el sistema sugiere adjuntar una foto de factura para el respaldo del registro.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>';
 }
 
 include 'includes/header.php';
@@ -238,7 +255,17 @@ include 'includes/header.php';
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Detalle / Concepto</label>
-                            <input type="text" name="detalle" class="form-control" value="<?= htmlspecialchars($row['detalle']) ?>" required>
+                            <input type="text" name="detalle" class="form-control" list="conceptosFrecuentes" value="<?= htmlspecialchars($row['detalle']) ?>" required>
+                        <datalist id="conceptosFrecuentes">
+                            <option value="Diezmo domingo">
+                            <option value="Ofrenda general">
+                            <option value="Donación">
+                            <option value="Pro-Luz">
+                            <option value="Servicios">
+                            <option value="Construcción/Mantenimiento">
+                            <option value="Ayuda">
+                            <option value="Centralización">
+                        </datalist>
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -286,7 +313,18 @@ include 'includes/header.php';
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Detalle / Concepto</label>
-                        <input type="text" name="detalle" class="form-control" placeholder="Ej: Pago de servicios" required>
+                        <input type="text" name="detalle" class="form-control" list="conceptosFrecuentes" placeholder="Escribir concepto..." required>
+                        <datalist id="conceptosFrecuentes">
+                            <option value="Diezmo domingo">
+                            <option value="Ofrenda general">
+                            <option value="Donación">
+                            <option value="Pro-Luz">
+                            <option value="Servicios">
+                            <option value="Construcción/Mantenimiento">
+                            <option value="Ayuda">
+                            <option value="Centralización">
+                        </datalist>
+                        <small class="concepto-sugerencia text-muted">Seleccione una opción o escriba libremente.</small>
                     </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">

@@ -32,7 +32,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         recalculateSaldos($db, $fecha);
 
         $db->commit();
-        header("Location: ../../index.php?success=" . urlencode("Registro guardado exitosamente"));
+        
+        // Si es un egreso (haber > 0), avisar que no tiene foto adjunta aún
+        $mensaje = "Registro guardado exitosamente";
+        if ($haber > 0) {
+            header("Location: ../../index.php?haber_egreso=1&success=" . urlencode($mensaje));
+        } else {
+            header("Location: ../../index.php?success=" . urlencode($mensaje));
+        }
     } catch (Exception $e) {
         $db->rollBack();
         die("Error: " . $e->getMessage());
