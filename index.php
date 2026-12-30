@@ -128,7 +128,7 @@ include 'includes/header.php';
                                             <br><small class="text-danger">Motivo: <?= htmlspecialchars($row['motivo_anulacion']) ?></small>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <br><small class="text-muted">Origen: <?= ucfirst($row['origen']) ?></small>
+                                        <br><small class="text-muted">Origen: <?= ucfirst($row['origen']) ?> | Método: <?= $row['metodo_pago'] ?? 'Efectivo' ?></small>
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-end text-success fw-medium"><?= formatCurrency($row['debe']) ?></td>

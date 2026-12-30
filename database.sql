@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS movimientos (
     haber DECIMAL(10,2) DEFAULT 0.00,
     saldo DECIMAL(10,2) DEFAULT 0.00,
     origen VARCHAR(50) DEFAULT 'general',
+    metodo_pago ENUM('Efectivo', 'Transferencia', 'Cheque', 'Tarjeta', 'Otros') DEFAULT 'Efectivo',
     foto_factura VARCHAR(255) DEFAULT NULL,
     anulado BOOLEAN DEFAULT FALSE,
     motivo_anulacion VARCHAR(255) DEFAULT NULL,

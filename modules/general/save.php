@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $detalle = $_POST['detalle'];
     $debe = (float)$_POST['debe'];
     $haber = (float)$_POST['haber'];
+    $metodo_pago = $_POST['metodo_pago'] ?? 'Efectivo';
 
     $db = getDBConnection();
 
@@ -25,8 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $new_saldo = $last_saldo + $debe - $haber;
 
         // Insert new record
-        $stmt_insert = $db->prepare("INSERT INTO movimientos (fecha, factura, detalle, debe, haber, saldo, origen) VALUES (?, ?, ?, ?, ?, ?, 'general')");
-        $stmt_insert->execute([$fecha, $factura, $detalle, $debe, $haber, $new_saldo]);
+        $stmt_insert = $db->prepare("INSERT INTO movimientos (fecha, factura, detalle, debe, haber, saldo, metodo_pago, origen) VALUES (?, ?, ?, ?, ?, ?, ?, 'general')");
+        $stmt_insert->execute([$fecha, $factura, $detalle, $debe, $haber, $new_saldo, $metodo_pago]);
 
         // Recalculate saldos chronologically starting from the inserted date
         recalculateSaldos($db, $fecha);

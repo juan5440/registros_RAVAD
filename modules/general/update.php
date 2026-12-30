@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $detalle = $_POST['detalle'];
     $debe = (float)$_POST['debe'];
     $haber = (float)$_POST['haber'];
+    $metodo_pago = $_POST['metodo_pago'] ?? 'Efectivo';
     
     $month = (int)$_POST['month_redirect'];
     $year = (int)$_POST['year_redirect'];
@@ -30,8 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // 2. Actualizar el registro
-        $stmt = $db->prepare("UPDATE movimientos SET fecha = ?, factura = ?, detalle = ?, debe = ?, haber = ? WHERE id = ?");
-        $stmt->execute([$fecha, $factura, $detalle, $debe, $haber, $id]);
+        $stmt = $db->prepare("UPDATE movimientos SET fecha = ?, factura = ?, detalle = ?, debe = ?, haber = ?, metodo_pago = ? WHERE id = ?");
+        $stmt->execute([$fecha, $factura, $detalle, $debe, $haber, $metodo_pago, $id]);
 
         // 3. Determinar la fecha mínima para iniciar el recálculo
         $start_date = ($old_fecha < $fecha) ? $old_fecha : $fecha;
