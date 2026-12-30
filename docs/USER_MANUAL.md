@@ -58,6 +58,16 @@ El sistema cuenta con estos tipos de reportes avanzados:
 
 En cada pantalla de reporte verás los botones de **Excel** y **PDF**. Al hacer clic, el archivo se descargará automáticamente a tu computadora.
 
+### 📄 Formato estándar de los reportes (Excel y PDF)
+
+Todos los reportes mensuales comparten un formato estándar:
+
+- **Encabezado fijo**: incluye los dos logos de la organización (AD y Ríos de Agua Viva) y el título **«LIBRO DE REGISTRO DE ENTRADAS Y SALIDAS [MES] RAVAD»**; **solo cambia el mes** (y el año) según el período seleccionado.
+- **Tabla de datos**: Fecha, Factura, Detalle / Concepto, Ingreso, Egreso y Saldo, más la fila «Totales del Período».
+- **Firmas**: al pie aparecen únicamente los cargos (**SECRETARIO, PASTOR, DIÁCONO, TESORERO**) y una línea para escribir **Nombre** y **Firma** en cada uno (sin nombres personales impresos).
+
+> Los archivos Excel conservan los logos y la configuración de impresión porque se generan a partir de la plantilla `public/templates/Reporte_Estandar_RAVAD.xlsx`.
+
 ## 7. Usuarios
 
 Desde el módulo **Usuarios** puedes crear nuevas cuentas y cambiar contraseñas. El usuario `admin` / `admin` es el acceso inicial.

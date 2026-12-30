@@ -30,6 +30,8 @@ include '../../includes/header.php';
 <script src="../../public/vendor/js/xlsx.full.min.js"></script>
 <script src="../../public/vendor/js/jspdf.umd.min.js"></script>
 <script src="../../public/vendor/js/jspdf.plugin.autotable.min.js"></script>
+<script src="../../public/js/logos_base64.js"></script>
+<script src="../../public/js/reporte_estandar.js"></script>
 
 <div class="row mb-4 align-items-center">
     <div class="col-md-7">
@@ -54,10 +56,15 @@ include '../../includes/header.php';
         </form>
     </div>
     <div class="col-md-5 text-end">
-        <button onclick="exportToExcel()" class="btn btn-success me-2">
+        <a href="exportar_excel.php?tipo=movimientos&month=<?= $month ?>&year=<?= $year ?>" class="btn btn-success me-2">
             <i class="fas fa-file-excel me-2"></i> Excel
-        </button>
-        <button onclick="exportToPDF()" class="btn btn-danger">
+        </a>
+        <button onclick="exportarPDFEstandar({
+            mes: <?= json_encode(mb_strtoupper(getMonthName($month), 'UTF-8')) ?>,
+            anio: <?= $year ?>,
+            tablaId: 'movimientosTable',
+            archivo: 'Reporte_Movimientos_<?= mb_strtoupper(getMonthName($month), 'UTF-8') ?>_<?= $year ?>.pdf'
+        })" class="btn btn-danger">
             <i class="fas fa-file-pdf me-2"></i> PDF
         </button>
     </div>
@@ -108,33 +115,6 @@ include '../../includes/header.php';
     </div>
 </div>
 
-<script>
-function exportToExcel() {
-    const table = document.getElementById('movimientosTable');
-    const wb = XLSX.utils.table_to_book(table, { sheet: "Movimientos <?= getMonthName($month) ?> <?= $year ?>" });
-    XLSX.writeFile(wb, "Reporte_Movimientos_<?= getMonthName($month) ?>_<?= $year ?>.xlsx");
-}
-
-function exportToPDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
-    
-    doc.setFontSize(16);
-    doc.text("Reporte Mensual de Movimientos - RAVAD", 14, 15);
-    doc.setFontSize(11);
-    doc.text("Período: <?= getMonthName($month) ?> <?= $year ?>", 14, 22);
-    
-    doc.autoTable({
-        html: '#movimientosTable',
-        startY: 30,
-        theme: 'grid',
-        styles: { fontSize: 8, cellPadding: 2 },
-        headStyles: { fillColor: [33, 37, 41] },
-        footStyles: { fillColor: [248, 249, 250], textColor: [33, 37, 41], fontStyle: 'bold' }
-    });
-    
-    doc.save("Reporte_Movimientos_<?= getMonthName($month) ?>_<?= $year ?>.pdf");
-}
-</script>
+<!-- La exportación estándar (Excel/PDF) se realiza mediante includes/reporte_estandar.php y public/js/reporte_estandar.js -->
 
 <?php include '../../includes/footer.php'; ?>

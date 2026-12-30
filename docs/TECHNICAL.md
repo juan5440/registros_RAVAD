@@ -127,6 +127,17 @@ Todas las librerías externas están en `public/vendor/`:
 
 No se deben usar CDNs externos.
 
+## 6.1. Subsistema de Reportes Estándar
+
+Los reportes mensuales usan una plantilla única para Excel y PDF:
+
+- `public/templates/Reporte_Estandar_RAVAD.xlsx`: plantilla base con los dos logos (`public/img/logo_rios_de_agua_viva.png`, `public/img/logo_ad.png`), estilos, anchos de columna, configuración de impresión y bloque de firmas (solo cargos + líneas de nombre y firma).
+- `includes/reporte_estandar.php`: obtiene los datos del reporte (`movimientos`, `pro_luz_mensual`, `aportaciones_por_mes`), construye `xl/worksheets/sheet1.xml` dinámicamente (título con el mes en negrita, datos, totales y firmas) y sustituye esa hoja dentro de la plantilla usando `ZipArchive`, conservando los logos y estilos.
+- `modules/reportes/exportar_excel.php`: endpoint autenticado que descarga el `.xlsx` estándar.
+- `public/js/reporte_estandar.js` + `public/js/logos_base64.js`: generan el PDF con `jsPDF` + `autoTable`, dibujando los mismos logos, el título con el mes, la tabla y las firmas por cargo.
+
+El encabezado es siempre el mismo; el único texto variable es el mes (o «TODO EL AÑO» en los reportes anuales) y el año.
+
 ## 7. Mejores Prácticas Implementadas
 
 - **Baja Lógica** en lugar de borrado físico.

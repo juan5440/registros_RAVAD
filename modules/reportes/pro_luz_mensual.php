@@ -1,6 +1,7 @@
 <?php
 require_once '../../config/db.php';
 require_once '../../includes/functions.php';
+require_once '../../includes/reporte_estandar.php';
 
 $db = getDBConnection();
 
@@ -11,6 +12,11 @@ $persona_id = isset($_GET['persona_id']) ? (int)$_GET['persona_id'] : 0;
 if ($month < 0 || $month > 12) {
     $month = 0;
 }
+
+// Datos idénticos para la exportación estándar (Excel y PDF)
+$datos_estandar = obtenerDatosReporteEstandar($db, 'pro_luz_mensual', $month, $year);
+$mes_label = mb_strtoupper($month > 0 ? getMonthName($month) : 'TODO EL AÑO', 'UTF-8');
+$archivo_label = $month > 0 ? $mes_label : 'ANUAL';
 
 // Años disponibles en pro_luz + rango reciente
 $stmt_years = $db->query("SELECT DISTINCT anio_correspondiente FROM pro_luz ORDER BY anio_correspondiente DESC");
@@ -119,6 +125,8 @@ include '../../includes/header.php';
 <script src="../../public/vendor/js/xlsx.full.min.js"></script>
 <script src="../../public/vendor/js/jspdf.umd.min.js"></script>
 <script src="../../public/vendor/js/jspdf.plugin.autotable.min.js"></script>
+<script src="../../public/js/logos_base64.js"></script>
+<script src="../../public/js/reporte_estandar.js"></script>
 
 <div class="row mb-4 align-items-center g-3">
     <div class="col-lg-8">
@@ -161,14 +169,21 @@ include '../../includes/header.php';
         </form>
     </div>
     <div class="col-lg-4 text-lg-end">
-        <button onclick="exportToExcel()" class="btn btn-sm btn-success me-2">
+        <a href="exportar_excel.php?tipo=pro_luz_mensual&month=<?= $month ?>&year=<?= $year ?>" class="btn btn-sm btn-success me-2">
             <i class="fas fa-file-excel me-1"></i> Excel
-        </button>
-        <button onclick="exportToPDF()" class="btn btn-sm btn-danger">
+        </a>
+        <button onclick="exportarPDFEstandar({
+            mes: <?= json_encode($mes_label, JSON_UNESCAPED_UNICODE) ?>,
+            anio: <?= $year ?>,
+            tablaId: 'tablaEstandar',
+            archivo: 'Reporte_ProLuz_<?= $archivo_label ?>_<?= $year ?>.pdf'
+        })" class="btn btn-sm btn-danger">
             <i class="fas fa-file-pdf me-1"></i> PDF
         </button>
     </div>
 </div>
+
+<?php imprimirTablaEstandarOculta($datos_estandar); ?>
 
 <!-- KPI Summary -->
 <div class="row g-3 mb-4">
@@ -317,54 +332,6 @@ include '../../includes/header.php';
     </div>
 </div>
 
-<script>
-function exportToExcel() {
-    const wb = XLSX.utils.book_new();
-    const resumenTable = document.getElementById('resumenMensualTable');
-    const detalleTable = document.getElementById('detalleProLuzTable');
-
-    const wsResumen = XLSX.utils.table_to_sheet(resumenTable);
-    const wsDetalle = XLSX.utils.table_to_sheet(detalleTable);
-
-    XLSX.utils.book_append_sheet(wb, wsResumen, "Resumen por Mes");
-    XLSX.utils.book_append_sheet(wb, wsDetalle, "Detalle con Fechas");
-
-    XLSX.writeFile(wb, "Reporte_ProLuz_Mes_Fechas_<?= $year ?><?= $month > 0 ? '_' . getMonthName($month) : '' ?>.xlsx");
-}
-
-function exportToPDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
-
-    doc.setFontSize(15);
-    doc.text("Reporte Pro-Luz por Mes y Fechas de Aporte - RAVAD", 14, 15);
-    doc.setFontSize(10);
-    doc.text("Período: <?= htmlspecialchars($periodo_label, ENT_QUOTES, 'UTF-8') ?> | Total Recaudado: <?= formatCurrency($total_recaudado) ?> (<?= $total_aportaciones ?> aportes)", 14, 22);
-
-    doc.autoTable({
-        html: '#resumenMensualTable',
-        startY: 28,
-        theme: 'grid',
-        styles: { fontSize: 8, cellPadding: 2 },
-        headStyles: { fillColor: [33, 37, 41] },
-        footStyles: { fillColor: [248, 249, 250], textColor: [33, 37, 41], fontStyle: 'bold' }
-    });
-
-    const nextY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 30) + 10;
-    doc.setFontSize(11);
-    doc.text("Detalle de Aportaciones", 14, nextY);
-
-    doc.autoTable({
-        html: '#detalleProLuzTable',
-        startY: nextY + 4,
-        theme: 'grid',
-        styles: { fontSize: 8, cellPadding: 2 },
-        headStyles: { fillColor: [33, 37, 41] },
-        footStyles: { fillColor: [248, 249, 250], textColor: [33, 37, 41], fontStyle: 'bold' }
-    });
-
-    doc.save("Reporte_ProLuz_Mes_Fechas_<?= $year ?><?= $month > 0 ? '_' . getMonthName($month) : '' ?>.pdf");
-}
-</script>
+<!-- La exportación estándar (Excel/PDF) se realiza mediante includes/reporte_estandar.php y public/js/reporte_estandar.js -->
 
 <?php include '../../includes/footer.php'; ?>
